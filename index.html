@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Generador de Citas APA 7</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1B2A4A">
+
+<!-- Soporte para "Agregar a pantalla de inicio" en iOS / Safari -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Citas APA">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="512x512" href="icon-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#EDE6D6;
+    --paper-line:#C9BFA6;
+    --card:#FBF8F2;
+    --ink:#1B2A4A;
+    --ink-soft:#3C4A68;
+    --stamp:#B23A2E;
+    --sage:#6B7A5E;
+    --muted:#8A8370;
+    --input-bg:#ffffff;
+  }
+  /* ===== Modo noche (nocturno) — conserva el aire de papel envejecido ===== */
+  [data-theme="dark"]{
+    --paper:#171d29;
+    --paper-line:#39435a;
+    --card:#1f2734;
+    --ink:#e9e3d4;
+    --ink-soft:#c2c8d4;
+    --stamp:#d47064;
+    --sage:#93a380;
+    --muted:#948c78;
+    --input-bg:#141a24;
+  }
+  html{ background:var(--paper); }
+  body, .card, .ficha, .field input, .tab, .bar-btn, .btn-backup{
+    transition:background-color .25s ease, color .25s ease, border-color .25s ease;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    font-family:'IBM Plex Mono',monospace;
+    color:var(--ink);
+    min-height:100vh;
+    padding:40px 20px 80px;
+  }
+  .wrap{max-width:760px;margin:0 auto;}
+  .masthead{
+    text-align:center;
+    margin-bottom:32px;
+    border-bottom:2px solid var(--ink);
+    padding-bottom:16px;
+  }
+  .masthead h1{
+    font-family:'Special Elite',monospace;
+    font-size:26px;
+    letter-spacing:1px;
+    margin:0 0 6px;
+    color:var(--ink);
+  }
+  .masthead p{
+    margin:0;
+    font-size:12px;
+    color:var(--muted);
+    letter-spacing:2px;
+    text-transform:uppercase;
+  }
+  .tabs{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:2px;
+    margin-bottom:2px;
+  }
+  .tab{
+    padding:10px 6px;
+    text-align:center;
+    font-family:'Special Elite',monospace;
+    font-size:12px;
+    background:var(--paper-line);
+    color:var(--ink);
+    cursor:pointer;
+    border:1px solid var(--ink);
+    opacity:0.55;
+  }
+  .tab.active{
+    background:var(--card);
+    opacity:1;
+  }
+  .card{
+    background:var(--card);
+    border:1px solid var(--ink);
+    padding:24px;
+    margin-bottom:36px;
+    position:relative;
+  }
+  .card::before{
+    content:'';
+    position:absolute;
+    left:0;right:0;top:38px;
+    height:0;
+    border-top:1px dashed var(--paper-line);
+  }
+  .field{margin-bottom:14px;}
+  .field label{
+    display:block;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:1px;
+    color:var(--ink-soft);
+    margin-bottom:5px;
+  }
+  .field input{
+    width:100%;
+    padding:8px 10px;
+    font-family:'Source Serif 4',serif;
+    font-size:15px;
+    border:1px solid var(--paper-line);
+    background:var(--input-bg);
+    color:var(--ink);
+    border-radius:2px;
+  }
+  .field input:focus{
+    outline:none;
+    border-color:var(--ink);
+  }
+  .field .hint{
+    font-size:11px;
+    color:var(--muted);
+    margin-top:4px;
+  }
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+  button.generate{
+    font-family:'Special Elite',monospace;
+    font-size:14px;
+    background:var(--ink);
+    color:var(--paper);
+    border:none;
+    padding:12px 22px;
+    cursor:pointer;
+    letter-spacing:1px;
+    margin-top:6px;
+  }
+  button.generate:hover{background:var(--ink-soft);}
+  .fichero-title{
+    font-family:'Special Elite',monospace;
+    font-size:14px;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    margin:0 0 14px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+  }
+  .fichero-title span.count{
+    background:var(--sage);
+    color:var(--card);
+    padding:2px 10px;
+    font-size:12px;
+    border-radius:12px;
+  }
+  .ficha{
+    background:var(--card);
+    border:1px solid var(--paper-line);
+    border-left:4px solid var(--sage);
+    padding:18px 20px;
+    margin-bottom:14px;
+    position:relative;
+  }
+  .ficha .tipo{
+    font-size:10px;
+    text-transform:uppercase;
+    letter-spacing:1px;
+    color:var(--muted);
+    margin-bottom:6px;
+  }
+  .ficha .cita-ref{
+    font-family:'Source Serif 4',serif;
+    font-size:15px;
+    line-height:1.55;
+    color:var(--ink);
+    text-indent:-24px;
+    margin-left:24px;
+    margin-bottom:10px;
+  }
+  .ficha .cita-texto{
+    font-family:'Source Serif 4',serif;
+    font-style:italic;
+    font-size:13px;
+    color:var(--ink-soft);
+    margin-bottom:12px;
+  }
+  .ficha .acciones{
+    display:flex;
+    gap:10px;
+  }
+  .ficha .acciones button{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    background:none;
+    border:1px solid var(--paper-line);
+    padding:5px 10px;
+    cursor:pointer;
+    color:var(--ink-soft);
+    border-radius:2px;
+  }
+  .ficha .acciones button:hover{border-color:var(--ink);color:var(--ink);}
+  .sello{
+    position:absolute;
+    top:14px;
+    right:16px;
+    width:52px;
+    height:52px;
+    border:2px solid var(--stamp);
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    transform:rotate(-12deg);
+    color:var(--stamp);
+    font-family:'Special Elite',monospace;
+    font-size:9px;
+    text-align:center;
+    line-height:1.15;
+    letter-spacing:0.5px;
+    opacity:0.85;
+  }
+  .empty{
+    text-align:center;
+    color:var(--muted);
+    font-size:13px;
+    padding:30px 0;
+    border:1px dashed var(--paper-line);
+  }
+  .toast{
+    position:fixed;
+    bottom:24px;
+    left:50%;
+    transform:translateX(-50%);
+    background:var(--ink);
+    color:var(--paper);
+    padding:9px 18px;
+    border-radius:3px;
+    font-size:12px;
+    font-family:'IBM Plex Mono',monospace;
+    opacity:0;
+    transition:opacity .2s;
+    pointer-events:none;
+  }
+  .toast.show{opacity:1;}
+  .aviso-word{
+    background:var(--card);
+    border:1px dashed var(--paper-line);
+    padding:12px 16px;
+    font-size:12px;
+    color:var(--ink-soft);
+    line-height:1.5;
+    margin-bottom:14px;
+  }
+  button.btn-word{
+    font-family:'Special Elite',monospace;
+    font-size:13px;
+    background:var(--sage);
+    color:var(--card);
+    border:none;
+    padding:10px 18px;
+    cursor:pointer;
+    letter-spacing:1px;
+    border-radius:2px;
+    margin-bottom:12px;
+  }
+  button.btn-word:hover{opacity:0.85;}
+  /* ===== Barra de marca (encabezado) ===== */
+  .appbar{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:12px;
+    padding:8px 0 20px;
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    min-width:0;
+  }
+  .brand-logo{
+    flex:0 0 auto;
+    width:46px;
+    height:46px;
+    color:var(--ink);
+    display:block;
+  }
+  .brand-logo svg{ width:100%; height:100%; display:block; }
+  .brand-name{
+    font-family:'Special Elite',monospace;
+    font-size:19px;
+    line-height:1.15;
+    color:var(--ink);
+    letter-spacing:0.3px;
+  }
+  .appbar-actions{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    flex:0 0 auto;
+  }
+  .bar-btn{
+    font-family:'Special Elite',monospace;
+    font-size:13px;
+    letter-spacing:0.5px;
+    background:var(--card);
+    color:var(--ink);
+    border:1px solid var(--ink);
+    border-radius:6px;
+    padding:9px 16px;
+    cursor:pointer;
+    white-space:nowrap;
+  }
+  .bar-btn:hover{opacity:0.85;}
+  @media (max-width:520px){
+    .brand-name{ font-size:16px; }
+    .bar-btn{ font-size:12px; padding:8px 12px; }
+  }
+  .backup-row{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-bottom:26px;
+  }
+  .btn-backup{
+    font-family:'Special Elite',monospace;
+    font-size:12px;
+    background:none;
+    color:var(--ink-soft);
+    border:1px solid var(--paper-line);
+    padding:9px 14px;
+    cursor:pointer;
+    letter-spacing:1px;
+    border-radius:2px;
+  }
+  .btn-backup:hover{border-color:var(--ink);color:var(--ink);}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="appbar">
+    <div class="brand">
+      <span class="brand-logo" aria-label="LicitIA Business Academy">
+        <svg viewBox="0 0 52 52" xmlns="http://www.w3.org/2000/svg" role="img">
+          <rect x="9" y="4" width="34" height="34" rx="7" fill="none" stroke="currentColor" stroke-width="2.6"/>
+          <text x="26" y="27.5" text-anchor="middle" font-family="'Special Elite', monospace" font-size="16" font-weight="700" fill="currentColor">IA</text>
+          <circle cx="15" cy="40" r="9" fill="#5ea97e" stroke="var(--paper)" stroke-width="2.5"/>
+          <path d="M11 40.2 L14 43.2 L19.5 37" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </span>
+      <span class="brand-name">LicitIA Business<br>Academy</span>
+    </div>
+    <div class="appbar-actions">
+      <button class="bar-btn" id="btn-compartir">Compartir</button>
+      <button class="bar-btn" id="btn-tema" aria-label="Cambiar entre modo claro y noche">Modo noche</button>
+    </div>
+  </header>
+
+  <div class="masthead">
+    <h1>generador_citas_apa</h1>
+    <p>Ficha catalográfica · Normas APA 7ª edición</p>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" data-tipo="web">Sitio web</div>
+    <div class="tab" data-tipo="articulo">Artículo de revista</div>
+    <div class="tab" data-tipo="libro">Libro</div>
+    <div class="tab" data-tipo="capitulo">Capítulo de libro</div>
+    <div class="tab" data-tipo="tesis">Tesis</div>
+    <div class="tab" data-tipo="video">Video (YouTube)</div>
+    <div class="tab" data-tipo="periodico">Periódico</div>
+    <div class="tab" data-tipo="ensayo">Ensayo</div>
+  </div>
+
+  <div class="card">
+    <div id="form-web" class="form-panel">
+      <div class="field">
+        <label>Autor(es)</label>
+        <input type="text" id="web-autor" placeholder="García, M.; López, J.">
+        <div class="hint">Formato: Apellido, Inicial. Separa varios autores con punto y coma.</div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label>Año</label>
+          <input type="text" id="web-anio" placeholder="2026">
+        </div>
+        <div class="field">
+          <label>Fecha completa (opcional)</label>
+          <input type="text" id="web-fecha" placeholder="15 de marzo">
+        </div>
+      </div>
+      <div class="field">
+        <label>Título de la página</label>
+        <input type="text" id="web-titulo" placeholder="Cómo citar en formato APA">
+        <div class="hint">Estilo oración: mayúscula solo en la primera palabra y nombres propios.</div>
+      </div>
+      <div class="field">
+        <label>Nombre del sitio</label>
+        <input type="text" id="web-sitio" placeholder="Scribbr">
+      </div>
+      <div class="field">
+        <label>URL</label>
+        <input type="text" id="web-url" placeholder="https://www.ejemplo.com/articulo">
+      </div>
+    </div>
+
+    <div id="form-articulo" class="form-panel" style="display:none;">
+      <div class="field">
+        <label>Autor(es)</label>
+        <input type="text" id="art-autor" placeholder="Hernández, R.; Fernández, C.">
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label>Año</label>
+          <input type="text" id="art-anio" placeholder="2025">
+        </div>
+        <div class="field">
+          <label>Título del artículo</label>
+          <input type="text" id="art-titulo" placeholder="Efectos del sueño en la memoria">
+          <div class="hint">Estilo oración: solo mayúscula inicial y nombres propios.</div>
+        </div>
+      </div>
+      <div class="field">
+        <label>Título de la revista</label>
+        <input type="text" id="art-revista" placeholder="Revista Latinoamericana de Psicología">
+        <div class="hint">Conserva las mayúsculas oficiales de la revista (title case).</div>
+      </div>
+      <div class="row3">
+        <div class="field">
+          <label>Volumen</label>
+          <input type="text" id="art-vol" placeholder="52">
+        </div>
+        <div class="field">
+          <label>Número</label>
+          <input type="text" id="art-num" placeholder="3">
+        </div>
+        <div class="field">
+          <label>Páginas</label>
+          <input type="text" id="art-pag" placeholder="112-130">
+        </div>
+      </div>
+      <div class="field">
+        <label>DOI o URL (opcional)</label>
+        <input type="text" id="art-doi" placeholder="https://doi.org/10.xxxx/xxxxx">
+      </div>
+    </div>
+
+    <div id="form-libro" class="form-panel" style="display:none;">
+      <div class="field">
+        <label>Autor(es)</label>
+        <input type="text" id="lib-autor" placeholder="Piaget, J.">
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label>Año</label>
+          <input type="text" id="lib-anio" placeholder="1980">
+        </div>
+        <div class="field">
+          <label>Edición (opcional)</label>
+          <input type="text" id="lib-edicion" placeholder="2.ª ed.">
+        </div>
+      </div>
+      <div class="field">
+        <label>Título del libro</label>
+        <input type="text" id="lib-titulo" placeholder="La psicología de la inteligencia">
+      </div>
+      <div class="field">
+        <label>Editorial</label>
+        <input type="text" id="lib-editorial" placeholder="Fondo de Cultura Económica">
+      </div>
+    </div>
+
+    <div id="form-capitulo" class="form-panel" style="display:none;">
+      <div class="field">
+        <label>Autor(es) del capítulo</label>
+        <input type="text" id="cap-autor" placeholder="Vygotsky, L.">
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label>Año</label>
+          <input type="text" id="cap-anio" placeholder="1978">
+        </div>
+        <div class="field">
+          <label>Título del capítulo</label>
+          <input type="text" id="cap-titulo" placeholder="Interacción entre aprendizaje y desarrollo">
+          <div class="hint">Estilo oración: solo mayúscula inicial y nombres propios.</div>
+        </div>
+      </div>
+      <div class="field">
+        <label>Editor(es) del libro</label>
+        <input type="text" id="cap-editor" placeholder="Cole, M.; John-Steiner, V.">
+        <div class="hint">Formato: Apellido, Inicial. Separa varios con punto y coma.</div>
+      </div>
+      <div class="field">
+        <label>Título del libro</label>
+        <input type="text" id="cap-libro" placeholder="El desarrollo de los procesos psicológicos superiores">
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label>Páginas</label>
+          <input type="text" id="cap-pag" placeholder="79-91">
+        </div>
+        <div class="field">
+          <label>Editorial</label>
+          <input type="text" id="cap-editorial" placeholder="Crítica">
+        </div>
+      </div>
+    </div>
+
+    <div id="form-tesis" class="form-panel" style="display:none;">
+      <div class="field">
+        <label>Autor</label>
+        <input type="text" id="tesis-autor" placeholder="Ramírez, S.">
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label>Año</label>
+          <input type="text" id="tesis-anio" placeholder="2023">
+        </div>
+        <div class="field">
+          <label>Tipo de tesis</label>
+          <input type="text" id="tesis-tipo" placeholder="Tesis de licenciatura / maestría / doctoral">
+        </div>
+      </div>
+      <div class="field">
+        <label>Título</label>
+        <input type="text" id="tesis-titulo" placeholder="Impacto del uso de redes sociales en adolescentes">
+        <div class="hint">Estilo oración: solo mayúscula inicial y nombres propios.</div>
+      </div>
+      <div class="field">
+        <label>Institución</label>
+        <input type="text" id="tesis-institucion" placeholder="Universidad Nacional Autónoma de México">
+      </div>
+      <div class="field">
+        <label>URL o base de datos (opcional, si está publicada)</label>
+        <input type="text" id="tesis-url" placeholder="https://repositorio.ejemplo.edu/...">
+      </div>
+    </div>
+
+    <div id="form-video" class="form-panel" style="display:none;">
+      <div class="field">
+        <label>Autor o canal</label>
+        <input type="text" id="vid-autor" placeholder="TED-Ed">
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label>Año</label>
+          <input type="text" id="vid-anio" placeholder="2024">
+        </div>
+        <div class="field">
+          <label>Fecha completa (opcional)</label>
+          <input type="text" id="vid-fecha" placeholder="8 de mayo">
+        </div>
+      </div>
+      <div class="field">
+        <label>Título del video</label>
+        <input type="text" id="vid-titulo" placeholder="Cómo funciona la memoria">
+        <div class="hint">Estilo oración: solo mayúscula inicial y nombres propios.</div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label>Plataforma</label>
+          <input type="text" id="vid-plataforma" placeholder="YouTube">
+        </div>
+        <div class="field">
+          <label>URL</label>
+          <input type="text" id="vid-url" placeholder="https://www.youtube.com/watch?v=...">
+        </div>
+      </div>
+    </div>
+
+    <div id="form-periodico" class="form-panel" style="display:none;">
+      <div class="field">
+        <label>Autor(es)</label>
+        <input type="text" id="per-autor" placeholder="Domínguez, A.">
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label>Año</label>
+          <input type="text" id="per-anio" placeholder="2026">
+        </div>
+        <div class="field">
+          <label>Fecha completa (opcional)</label>
+          <input type="text" id="per-fecha" placeholder="10 de julio">
+        </div>
+      </div>
+      <div class="field">
+        <label>Título del artículo</label>
+        <input type="text" id="per-titulo" placeholder="Nuevas medidas educativas entran en vigor">
+        <div class="hint">Estilo oración: solo mayúscula inicial y nombres propios.</div>
+      </div>
+      <div class="field">
+        <label>Nombre del periódico</label>
+        <input type="text" id="per-nombre" placeholder="El País">
+        <div class="hint">Conserva las mayúsculas oficiales del periódico (title case).</div>
+      </div>
+      <div class="field">
+        <label>URL</label>
+        <input type="text" id="per-url" placeholder="https://elpais.com/...">
+      </div>
+    </div>
+
+    <div id="form-ensayo" class="form-panel" style="display:none;">
+      <div class="field">
+        <label>Autor(es)</label>
+        <input type="text" id="ens-autor" placeholder="Fuentes, C.">
+      </div>
+      <div class="field">
+        <label>Año</label>
+        <input type="text" id="ens-anio" placeholder="2001">
+      </div>
+      <div class="field">
+        <label>Título del ensayo</label>
+        <input type="text" id="ens-titulo" placeholder="En esto creo">
+        <div class="hint">Estilo oración: solo mayúscula inicial y nombres propios.</div>
+      </div>
+      <div class="field">
+        <label>Publicado en (revista, sitio o compilación)</label>
+        <input type="text" id="ens-publicacion" placeholder="Letras Libres">
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label>Páginas (opcional)</label>
+          <input type="text" id="ens-paginas" placeholder="12-20">
+        </div>
+        <div class="field">
+          <label>URL o DOI (opcional)</label>
+          <input type="text" id="ens-url" placeholder="https://...">
+        </div>
+      </div>
+    </div>
+
+    <button class="generate" id="btn-generar">+ Generar ficha</button>
+  </div>
+
+  <div class="fichero-title">
+    Fichero de referencias
+    <span class="count" id="contador">0</span>
+  </div>
+
+  <div class="aviso-word">
+    Word (Microsoft) solo trae integrado el estilo APA hasta la 6.ª edición, por eso no aplica bien varias reglas de la 7.ª (como las cursivas correctas o "et al." desde el tercer autor). Con este botón exportas tu fichero completo, ya ordenado alfabéticamente, con sangría francesa y cursivas, directo a un documento de Word.
+  </div>
+  <button class="btn-word" id="btn-exportar-word">⇩ Exportar fichero a Word (.doc)</button>
+
+  <div class="backup-row">
+    <button class="btn-backup" id="btn-respaldar">⤓ Respaldar fichero (.json)</button>
+    <button class="btn-backup" id="btn-restaurar">⤒ Restaurar respaldo</button>
+    <input type="file" id="input-restaurar" accept="application/json,.json" style="display:none">
+  </div>
+
+  <div id="lista-fichas">
+    <div class="empty" id="vacio">Aún no hay citas generadas. Completa el formulario de arriba.</div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast">Copiado al portapapeles</div>
+
+<script>
+let tipoActivo = 'web';
+let citas = [];
+
+const STORAGE_KEY = 'citas-apa-guardadas';
+
+// Guarda el fichero completo en el dispositivo. Envuelto en try/catch
+// porque localStorage puede fallar (modo privado, sin HTTPS, cuota llena);
+// en ese caso la app sigue funcionando en memoria durante la sesión.
+function guardarCitas(){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(citas));
+  }catch(e){ /* se ignora: la app sigue funcionando sin persistencia */ }
+}
+
+// Recupera el fichero guardado al abrir la app.
+function cargarCitas(){
+  try{
+    const guardado = localStorage.getItem(STORAGE_KEY);
+    if(guardado){
+      const datos = JSON.parse(guardado);
+      if(Array.isArray(datos)) citas = datos;
+    }
+  }catch(e){ citas = []; }
+}
+
+document.querySelectorAll('.tab').forEach(tab=>{
+  tab.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    tab.classList.add('active');
+    tipoActivo = tab.dataset.tipo;
+    document.querySelectorAll('.form-panel').forEach(p=>p.style.display='none');
+    document.getElementById('form-'+tipoActivo).style.display='block';
+  });
+});
+
+function parseAutores(str){
+  return str.split(';').map(s=>s.trim()).filter(Boolean);
+}
+
+function formatoAutoresReferencia(autores){
+  // APA 7: en la lista de referencias siempre va coma antes del &,
+  // incluso con solo dos autores. Ej.: "Smith, J. A., & Jones, K. B."
+  if(autores.length===0) return '';
+  if(autores.length===1) return autores[0];
+  if(autores.length===2) return autores[0] + ', & ' + autores[1];
+  return autores.slice(0,-1).join(', ') + ', & ' + autores[autores.length-1];
+}
+
+function apellido(autorStr){
+  return autorStr.split(',')[0].trim();
+}
+
+function formatoAutoresEnTexto(autores){
+  // APA 7: cita en texto con "&" (sin coma) para 2 autores; a partir de
+  // 3 autores se usa "et al." desde la primera cita, no solo desde la segunda.
+  const apellidos = autores.map(apellido);
+  if(apellidos.length===0) return '';
+  if(apellidos.length===1) return apellidos[0];
+  if(apellidos.length===2) return apellidos[0] + ' & ' + apellidos[1];
+  return apellidos[0] + ' et al.';
+}
+
+function autorConPunto(autoresRef){
+  // Asegura exactamente un punto entre el bloque de autor(es) y el
+  // paréntesis del año. Si el autor ya termina en punto (p. ej. "M."
+  // de una inicial), no se duplica; si es un nombre de organización o
+  // canal sin punto final, se agrega uno.
+  if(!autoresRef) return '';
+  const limpio = autoresRef.replace(/\s+$/, '');
+  return (/\.$/.test(limpio) ? limpio : limpio + '.') + ' ';
+}
+
+function escapeHtml(s){
+  const d = document.createElement('div');
+  d.innerText = s;
+  return d.innerHTML;
+}
+
+// Construye la cadena "referencia" a partir de segmentos {t, i} donde
+// i=true marca el fragmento en cursiva. Así referencia (texto plano) y
+// segmentos (para el export a Word con cursivas reales) nunca se
+// desincronizan: uno se deriva del otro.
+function unirSegmentos(segmentos){
+  return segmentos.map(s=>s.t).join('');
+}
+
+// Clave para alfabetizar el fichero de referencias, como exige APA:
+// apellido del primer autor, o si no hay autor, la primera palabra
+// significativa del título (ignorando artículos).
+function claveOrden(autores, titulo){
+  if(autores && autores.length) return apellido(autores[0]).toLowerCase();
+  const stop = ['el','la','los','las','un','una','the','a','an'];
+  const palabras = (titulo||'').trim().split(/\s+/);
+  let i = 0;
+  while(i < palabras.length-1 && stop.includes(palabras[i].toLowerCase())) i++;
+  return (palabras[i]||'').toLowerCase();
+}
+
+function generarWeb(){
+  const autor = document.getElementById('web-autor').value.trim();
+  const anio = document.getElementById('web-anio').value.trim();
+  const fecha = document.getElementById('web-fecha').value.trim();
+  const titulo = document.getElementById('web-titulo').value.trim();
+  const sitio = document.getElementById('web-sitio').value.trim();
+  const url = document.getElementById('web-url').value.trim();
+
+  if(!titulo || !url){
+    alert('Completa al menos el título y la URL.');
+    return;
+  }
+
+  const autores = autor ? parseAutores(autor) : [];
+  const fechaRef = fecha ? `${anio||'s.f.'}, ${fecha}` : (anio || 's.f.');
+  const sitioRef = sitio ? `${sitio}. ` : '';
+
+  let segmentos, enTexto;
+  if(autores.length){
+    const autoresRef = autorConPunto(formatoAutoresReferencia(autores));
+    // El título de una página independiente sí lleva cursiva en APA 7;
+    // el nombre del sitio (contenedor) no.
+    segmentos = [
+      {t:autoresRef, i:false},
+      {t:`(${fechaRef}). `, i:false},
+      {t:titulo, i:true},
+      {t:`. ${sitioRef}${url}`, i:false}
+    ];
+    enTexto = `(${formatoAutoresEnTexto(autores)}, ${anio||'s.f.'})`;
+  } else {
+    // APA 7: sin autor individual, el título de la página ocupa el
+    // lugar del autor y la fecha pasa después.
+    segmentos = [
+      {t:titulo, i:true},
+      {t:`. (${fechaRef}). ${sitioRef}${url}`, i:false}
+    ];
+    const corto = titulo.split(' ').slice(0,4).join(' ');
+    enTexto = `("${corto}", ${anio||'s.f.'})`;
+  }
+
+  return {tipo:'Sitio web', referencia:unirSegmentos(segmentos), segmentos, enTexto, clave:claveOrden(autores, titulo)};
+}
+
+function generarArticulo(){
+  const autor = document.getElementById('art-autor').value.trim();
+  const anio = document.getElementById('art-anio').value.trim();
+  const titulo = document.getElementById('art-titulo').value.trim();
+  const revista = document.getElementById('art-revista').value.trim();
+  const vol = document.getElementById('art-vol').value.trim();
+  const num = document.getElementById('art-num').value.trim();
+  const pag = document.getElementById('art-pag').value.trim();
+  const doi = document.getElementById('art-doi').value.trim();
+
+  if(!autor || !titulo || !revista){
+    alert('Completa al menos autor, título y revista.');
+    return;
+  }
+
+  const autores = parseAutores(autor);
+  const autoresRef = autorConPunto(formatoAutoresReferencia(autores));
+
+  // APA 7: se itálica el nombre de la revista y el volumen, pero NO el
+  // número (va entre paréntesis sin cursiva) ni las páginas.
+  const revistaVol = vol ? `${revista}, ${vol}` : revista;
+  const numPag = `${num ? `(${num})` : ''}${pag ? `, ${pag}` : ''}`;
+
+  const segmentos = [
+    {t:autoresRef, i:false},
+    {t:`(${anio||'s.f.'}). `, i:false},
+    {t:`${titulo}. `, i:false},
+    {t:revistaVol, i:true},
+    {t:`${numPag}.${doi ? ' ' + doi : ''}`, i:false}
+  ];
+  const enTexto = `(${formatoAutoresEnTexto(autores)}, ${anio||'s.f.'})`;
+
+  return {tipo:'Artículo de revista', referencia:unirSegmentos(segmentos), segmentos, enTexto, clave:claveOrden(autores, titulo)};
+}
+
+function generarLibro(){
+  const autor = document.getElementById('lib-autor').value.trim();
+  const anio = document.getElementById('lib-anio').value.trim();
+  const edicion = document.getElementById('lib-edicion').value.trim();
+  const titulo = document.getElementById('lib-titulo').value.trim();
+  const editorial = document.getElementById('lib-editorial').value.trim();
+
+  if(!autor || !titulo || !editorial){
+    alert('Completa al menos autor, título y editorial.');
+    return;
+  }
+
+  const autores = parseAutores(autor);
+  const autoresRef = autorConPunto(formatoAutoresReferencia(autores));
+
+  // APA 7: el título del libro va en cursiva; "(edición)" NO va en
+  // cursiva aunque quede pegado al título.
+  const segmentos = [
+    {t:autoresRef, i:false},
+    {t:`(${anio||'s.f.'}). `, i:false},
+    {t:titulo, i:true},
+    {t:`${edicion ? ` (${edicion})` : ''}. ${editorial}.`, i:false}
+  ];
+  const enTexto = `(${formatoAutoresEnTexto(autores)}, ${anio||'s.f.'})`;
+
+  return {tipo:'Libro', referencia:unirSegmentos(segmentos), segmentos, enTexto, clave:claveOrden(autores, titulo)};
+}
+
+function formatoEditoresConEd(autores){
+  if(autores.length===0) return '';
+  const lista = formatoAutoresReferencia(autores);
+  const etiqueta = autores.length>1 ? 'Eds.' : 'Ed.';
+  return `${lista} (${etiqueta})`;
+}
+
+function generarCapitulo(){
+  const autor = document.getElementById('cap-autor').value.trim();
+  const anio = document.getElementById('cap-anio').value.trim();
+  const titulo = document.getElementById('cap-titulo').value.trim();
+  const editor = document.getElementById('cap-editor').value.trim();
+  const libro = document.getElementById('cap-libro').value.trim();
+  const pag = document.getElementById('cap-pag').value.trim();
+  const editorial = document.getElementById('cap-editorial').value.trim();
+
+  if(!autor || !titulo || !editor || !libro || !editorial){
+    alert('Completa autor, título del capítulo, editor(es) del libro, título del libro y editorial. El editor es obligatorio en APA para citar un capítulo.');
+    return;
+  }
+
+  const autores = parseAutores(autor);
+  const autoresRef = autorConPunto(formatoAutoresReferencia(autores));
+  const editores = parseAutores(editor);
+  const editoresRef = `En ${formatoEditoresConEd(editores)}, `;
+
+  // APA 7: el título del libro (contenedor) va en cursiva; el título
+  // del capítulo NO.
+  const segmentos = [
+    {t:autoresRef, i:false},
+    {t:`(${anio||'s.f.'}). `, i:false},
+    {t:`${titulo}. `, i:false},
+    {t:editoresRef, i:false},
+    {t:libro, i:true},
+    {t:`${pag ? ` (pp. ${pag})` : ''}. ${editorial}.`, i:false}
+  ];
+  const enTexto = `(${formatoAutoresEnTexto(autores)}, ${anio||'s.f.'})`;
+
+  return {tipo:'Capítulo de libro', referencia:unirSegmentos(segmentos), segmentos, enTexto, clave:claveOrden(autores, titulo)};
+}
+
+function generarTesis(){
+  const autor = document.getElementById('tesis-autor').value.trim();
+  const anio = document.getElementById('tesis-anio').value.trim();
+  const tipo = document.getElementById('tesis-tipo').value.trim() || 'Tesis';
+  const titulo = document.getElementById('tesis-titulo').value.trim();
+  const institucion = document.getElementById('tesis-institucion').value.trim();
+  const url = document.getElementById('tesis-url').value.trim();
+
+  if(!autor || !titulo || !institucion){
+    alert('Completa al menos autor, título e institución.');
+    return;
+  }
+
+  const autores = parseAutores(autor);
+  const autoresRef = autorConPunto(formatoAutoresReferencia(autores));
+
+  // APA 7 distingue dos formatos según si la tesis está publicada
+  // (con URL/base de datos, la institución va dentro del corchete) o
+  // no publicada (la institución va después, no dentro del corchete).
+  // El título de la tesis va en cursiva en ambos casos.
+  const cola = url
+    ? ` [${tipo}, ${institucion}]. ${url}`
+    : ` [${tipo} no publicada]. ${institucion}.`;
+  const segmentos = [
+    {t:autoresRef, i:false},
+    {t:`(${anio||'s.f.'}). `, i:false},
+    {t:titulo, i:true},
+    {t:cola, i:false}
+  ];
+  const enTexto = `(${formatoAutoresEnTexto(autores)}, ${anio||'s.f.'})`;
+
+  return {tipo:'Tesis o disertación', referencia:unirSegmentos(segmentos), segmentos, enTexto, clave:claveOrden(autores, titulo)};
+}
+
+function generarVideo(){
+  const autor = document.getElementById('vid-autor').value.trim();
+  const anio = document.getElementById('vid-anio').value.trim();
+  const fecha = document.getElementById('vid-fecha').value.trim();
+  const titulo = document.getElementById('vid-titulo').value.trim();
+  const plataforma = document.getElementById('vid-plataforma').value.trim() || 'YouTube';
+  const url = document.getElementById('vid-url').value.trim();
+
+  if(!autor || !titulo || !url){
+    alert('Completa al menos autor/canal, título y URL.');
+    return;
+  }
+
+  const fechaRef = fecha ? `${anio||'s.f.'}, ${fecha}` : (anio || 's.f.');
+  const autores = parseAutores(autor);
+  const autoresRef = autorConPunto(formatoAutoresReferencia(autores));
+
+  // APA 7: el título del video (obra independiente) va en cursiva.
+  const segmentos = [
+    {t:autoresRef, i:false},
+    {t:`(${fechaRef}). `, i:false},
+    {t:titulo, i:true},
+    {t:` [Video]. ${plataforma}. ${url}`, i:false}
+  ];
+  const nombreEnTexto = autor.includes(',') ? apellido(autor) : autor;
+  const enTexto = `(${nombreEnTexto}, ${anio||'s.f.'})`;
+
+  return {tipo:'Video (YouTube)', referencia:unirSegmentos(segmentos), segmentos, enTexto, clave: autor.includes(',') ? apellido(autor).toLowerCase() : autor.toLowerCase()};
+}
+
+function generarPeriodico(){
+  const autor = document.getElementById('per-autor').value.trim();
+  const anio = document.getElementById('per-anio').value.trim();
+  const fecha = document.getElementById('per-fecha').value.trim();
+  const titulo = document.getElementById('per-titulo').value.trim();
+  const nombre = document.getElementById('per-nombre').value.trim();
+  const url = document.getElementById('per-url').value.trim();
+
+  if(!titulo || !nombre){
+    alert('Completa al menos el título del artículo y el nombre del periódico.');
+    return;
+  }
+
+  const autores = autor ? parseAutores(autor) : [];
+  const fechaRef = fecha ? `${anio||'s.f.'}, ${fecha}` : (anio || 's.f.');
+  const cola = `.${url ? ' ' + url : ''}`;
+
+  // APA 7: el nombre del periódico (contenedor) va en cursiva; el
+  // título de la nota NO, tenga o no autor.
+  let segmentos, enTexto;
+  if(autores.length){
+    const autoresRef = autorConPunto(formatoAutoresReferencia(autores));
+    segmentos = [
+      {t:autoresRef, i:false},
+      {t:`(${fechaRef}). `, i:false},
+      {t:`${titulo}. `, i:false},
+      {t:nombre, i:true},
+      {t:cola, i:false}
+    ];
+    enTexto = `(${formatoAutoresEnTexto(autores)}, ${anio||'s.f.'})`;
+  } else {
+    // APA 7: sin autor, el título de la nota va en el lugar del autor.
+    segmentos = [
+      {t:`${titulo}. (${fechaRef}). `, i:false},
+      {t:nombre, i:true},
+      {t:cola, i:false}
+    ];
+    const corto = titulo.split(' ').slice(0,4).join(' ');
+    enTexto = `("${corto}", ${anio||'s.f.'})`;
+  }
+
+  return {tipo:'Periódico / noticia en línea', referencia:unirSegmentos(segmentos), segmentos, enTexto, clave:claveOrden(autores, titulo)};
+}
+
+function generarEnsayo(){
+  const autor = document.getElementById('ens-autor').value.trim();
+  const anio = document.getElementById('ens-anio').value.trim();
+  const titulo = document.getElementById('ens-titulo').value.trim();
+  const publicacion = document.getElementById('ens-publicacion').value.trim();
+  const pag = document.getElementById('ens-paginas').value.trim();
+  const url = document.getElementById('ens-url').value.trim();
+
+  if(!autor || !titulo || !publicacion){
+    alert('Completa al menos autor, título y dónde fue publicado.');
+    return;
+  }
+
+  const autores = parseAutores(autor);
+  const autoresRef = autorConPunto(formatoAutoresReferencia(autores));
+
+  // APA 7: la publicación que aloja el ensayo (contenedor) va en
+  // cursiva; el título del ensayo NO.
+  const segmentos = [
+    {t:autoresRef, i:false},
+    {t:`(${anio||'s.f.'}). `, i:false},
+    {t:`${titulo}. `, i:false},
+    {t:publicacion, i:true},
+    {t:`${pag ? `, pp. ${pag}` : ''}.${url ? ' ' + url : ''}`, i:false}
+  ];
+  const enTexto = `(${formatoAutoresEnTexto(autores)}, ${anio||'s.f.'})`;
+
+  return {tipo:'Ensayo', referencia:unirSegmentos(segmentos), segmentos, enTexto, clave:claveOrden(autores, titulo)};
+}
+
+document.getElementById('btn-generar').addEventListener('click', ()=>{
+  let resultado;
+  if(tipoActivo==='web') resultado = generarWeb();
+  else if(tipoActivo==='articulo') resultado = generarArticulo();
+  else if(tipoActivo==='libro') resultado = generarLibro();
+  else if(tipoActivo==='capitulo') resultado = generarCapitulo();
+  else if(tipoActivo==='tesis') resultado = generarTesis();
+  else if(tipoActivo==='video') resultado = generarVideo();
+  else if(tipoActivo==='periodico') resultado = generarPeriodico();
+  else resultado = generarEnsayo();
+
+  if(!resultado) return;
+  citas.unshift(resultado);
+  guardarCitas();
+  renderFichas();
+});
+
+function construirHtmlWord(citasOrdenadas){
+  const cuerpo = citasOrdenadas.map(c=>{
+    const partes = c.segmentos.map(s => s.i ? `<i>${escapeHtml(s.t)}</i>` : escapeHtml(s.t)).join('');
+    // Sangría francesa (0.5"): primera línea al margen, el resto sangrado.
+    return `<p style="margin:0 0 12pt 0.5in;text-indent:-0.5in;line-height:2;font-family:'Times New Roman',serif;font-size:12pt;">${partes}</p>`;
+  }).join('\n');
+
+  return `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+<head>
+<meta charset="UTF-8">
+<title>Referencias APA 7</title>
+<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom><w:DoNotOptimizeForBrowser/></w:WordDocument></xml><![endif]-->
+<style>
+  @page{ size:8.5in 11in; margin:1in; }
+  body{ font-family:'Times New Roman',serif; font-size:12pt; }
+</style>
+</head>
+<body>
+<p style="text-align:center;font-weight:bold;font-family:'Times New Roman',serif;font-size:12pt;margin:0 0 24pt 0;">Referencias</p>
+${cuerpo}
+</body>
+</html>`;
+}
+
+function exportarWord(){
+  if(citas.length===0){
+    alert('Primero genera al menos una ficha para poder exportar.');
+    return;
+  }
+  const ordenadas = [...citas].sort((a,b)=> a.clave.localeCompare(b.clave, 'es'));
+  const html = construirHtmlWord(ordenadas);
+  const blob = new Blob(['﻿', html], {type:'application/msword'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'Referencias_APA7.doc';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+document.getElementById('btn-exportar-word').addEventListener('click', exportarWord);
+
+function renderFichas(){
+  const lista = document.getElementById('lista-fichas');
+  const vacio = document.getElementById('vacio');
+  document.getElementById('contador').innerText = citas.length;
+
+  if(citas.length===0){
+    lista.innerHTML = '';
+    lista.appendChild(vacio);
+    return;
+  }
+
+  lista.innerHTML = citas.map((c,i)=>`
+    <div class="ficha">
+      <div class="sello">&#10003;<br>APA 7</div>
+      <div class="tipo">${c.tipo}</div>
+      <div class="cita-ref">${escapeHtml(c.referencia)}</div>
+      <div class="cita-texto">Cita en texto: ${escapeHtml(c.enTexto)}</div>
+      <div class="acciones">
+        <button onclick="copiar(${i}, 'referencia')">Copiar referencia</button>
+        <button onclick="copiar(${i}, 'enTexto')">Copiar cita en texto</button>
+        <button onclick="eliminar(${i})">Eliminar</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function copiar(i, campo){
+  const texto = citas[i][campo];
+  navigator.clipboard.writeText(texto).then(()=>{
+    const toast = document.getElementById('toast');
+    toast.classList.add('show');
+    setTimeout(()=>toast.classList.remove('show'), 1400);
+  });
+}
+
+function eliminar(i){
+  citas.splice(i,1);
+  guardarCitas();
+  renderFichas();
+}
+
+// Al abrir la app, recuperar el fichero guardado y mostrarlo.
+cargarCitas();
+renderFichas();
+
+/* ===== Modo noche ===== */
+const TEMA_KEY = 'citas-apa-tema';
+const btnTema = document.getElementById('btn-tema');
+const metaTheme = document.querySelector('meta[name="theme-color"]');
+
+function aplicarTema(tema){
+  if(tema === 'dark'){
+    document.documentElement.setAttribute('data-theme','dark');
+    btnTema.textContent = 'Modo claro';
+    if(metaTheme) metaTheme.setAttribute('content','#171d29');
+  } else {
+    document.documentElement.removeAttribute('data-theme');
+    btnTema.textContent = 'Modo noche';
+    if(metaTheme) metaTheme.setAttribute('content','#1B2A4A');
+  }
+}
+
+(function cargarTema(){
+  let tema = 'light';
+  try{ tema = localStorage.getItem(TEMA_KEY) || 'light'; }catch(e){}
+  aplicarTema(tema);
+})();
+
+btnTema.addEventListener('click', ()=>{
+  const esOscuro = document.documentElement.getAttribute('data-theme') === 'dark';
+  const nuevo = esOscuro ? 'light' : 'dark';
+  aplicarTema(nuevo);
+  try{ localStorage.setItem(TEMA_KEY, nuevo); }catch(e){}
+});
+
+/* ===== Compartir la app ===== */
+document.getElementById('btn-compartir').addEventListener('click', async ()=>{
+  const url = location.href;
+  const datos = { title:'Generador de Citas APA 7 · LicitIA Business Academy', text:'Genera referencias en formato APA 7 y expórtalas a Word.', url };
+  if(navigator.share){
+    try{ await navigator.share(datos); }catch(e){ /* el usuario canceló */ }
+  } else {
+    try{
+      await navigator.clipboard.writeText(url);
+      const toast = document.getElementById('toast');
+      toast.textContent = 'Enlace copiado al portapapeles';
+      toast.classList.add('show');
+      setTimeout(()=>{ toast.classList.remove('show'); toast.textContent='Copiado al portapapeles'; }, 1600);
+    }catch(e){ alert(url); }
+  }
+});
+
+/* ===== Respaldo: exportar / importar el fichero como .json ===== */
+function respaldarFichero(){
+  if(citas.length === 0){
+    alert('No hay citas que respaldar todavía.');
+    return;
+  }
+  const datos = JSON.stringify({ app:'citas-apa', version:1, exportado:new Date().toISOString(), citas }, null, 2);
+  const blob = new Blob([datos], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `respaldo-citas-apa-${new Date().toISOString().slice(0,10)}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function restaurarFichero(file){
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    try{
+      const datos = JSON.parse(reader.result);
+      const entrantes = Array.isArray(datos) ? datos : datos.citas;
+      if(!Array.isArray(entrantes)) throw new Error('formato');
+      // Validación mínima: cada ficha debe traer segmentos y referencia.
+      const validas = entrantes.filter(c => c && Array.isArray(c.segmentos) && typeof c.referencia === 'string');
+      if(validas.length === 0){
+        alert('El archivo no contiene fichas válidas de esta app.');
+        return;
+      }
+      if(citas.length > 0){
+        const reemplazar = confirm(
+          `Tu fichero actual tiene ${citas.length} cita(s) y el respaldo trae ${validas.length}.\n\n`+
+          `Aceptar = reemplazar por el respaldo.\nCancelar = combinar ambas.`
+        );
+        citas = reemplazar ? validas : validas.concat(citas);
+      } else {
+        citas = validas;
+      }
+      guardarCitas();
+      renderFichas();
+    }catch(e){
+      alert('No se pudo leer el archivo. Debe ser un respaldo .json generado por esta app.');
+    }
+  };
+  reader.readAsText(file);
+}
+
+document.getElementById('btn-respaldar').addEventListener('click', respaldarFichero);
+const inputRestaurar = document.getElementById('input-restaurar');
+document.getElementById('btn-restaurar').addEventListener('click', ()=> inputRestaurar.click());
+inputRestaurar.addEventListener('change', (e)=>{
+  const file = e.target.files[0];
+  if(file) restaurarFichero(file);
+  e.target.value = ''; // permite re-seleccionar el mismo archivo
+});
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load', ()=>{
+    navigator.serviceWorker.register('service-worker.js').catch(()=>{});
+  });
+}
+</script>
+</body>
+</html>
